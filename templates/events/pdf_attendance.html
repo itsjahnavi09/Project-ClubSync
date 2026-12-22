@@ -1,0 +1,453 @@
+
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>{{ event.title }} - Attendance</h2>
+<p class="text-muted">μcr Volunteer Attendance</p>
+
+<!-- Messages -->
+{% for message in messages %}
+<div class="alert alert-info">
+    {{ message }}
+</div>
+{% endfor %}
+
+
+<!-- ADD EVENT DAY -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+
+    <h5>Add Event Day</h5>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="add_day">
+
+        <input type="date"
+               name="date"
+               class="form-control mb-3"
+               required>
+
+        <button type="submit" class="btn btn-primary">
+            Add Day
+        </button>
+    </form>
+
+</div>
+
+
+<!-- PDF UPLOAD -->
+{% if days %}
+
+<div class="card p-4 mb-4 shadow-sm border-0">
+
+    <h5>Upload Present Volunteers PDF</h5>
+
+    <p>
+        Total eligible μcr members: {{ total_members }}
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="preview">
+
+        <label class="form-label">
+            Select Event Day
+        </label>
+
+        <select name="day_id"
+                class="form-select mb-3"
+                required>
+
+            {% for day in days %}
+
+            <option value="{{ day.id }}"
+                {% if selected_day.id == day.id %}selected{% endif %}>
+                {{ day.date|date:"d M Y" }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label class="form-label">
+            Attendance PDF
+        </label>
+
+        <input type="file"
+               name="attendance_pdf"
+               accept=".pdf,application/pdf"
+               class="form-control mb-3"
+               required>
+
+        <button type="submit" class="btn btn-primary">
+            Upload & Cross-Verify
+        </button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+<!-- PDF VERIFICATION PREVIEW -->
+{% if preview %}
+
+<div class="card p-4 mb-4 border-warning">
+
+    <h4>Review Attendance Before Saving</h4>
+
+    <p>
+        Date: {{ preview.day.date }}
+    </p>
+
+    <p class="text-success">
+        Matched Present: {{ preview.present|length }}
+    </p>
+
+    <p class="text-danger">
+        Will be marked Absent: {{ preview.absent_count }}
+    </p>
+
+    <h6>Matched Students</h6>
+
+    <ul>
+        {% for p in preview.present %}
+
+        <li>
+            {{ p.user.get_full_name|default:p.user.username }}
+            ({{ p.enrollment_number|default:"No enrollment number" }})
+        </li>
+
+        {% endfor %}
+    </ul>
+
+    {% if preview.unmatched %}
+
+    <div class="alert alert-warning">
+
+        <strong>
+            {{ preview.unmatched_count }}
+            PDF lines were not matched.
+        </strong>
+
+        <ul>
+            {% for name in preview.unmatched %}
+            <li>{{ name }}</li>
+            {% endfor %}
+        </ul>
+
+        <p>
+            Check these entries before confirming.
+            Headers or other PDF text may also appear here.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+    <p>
+        Confirm only if the PDF contains the complete
+        attendance list for this date.
+        Existing attendance records for that date
+        will be replaced.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="confirm">
+
+        <button type="submit" class="btn btn-success">
+            Confirm & Save Attendance
+        </button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+<!-- MANUAL ATTENDANCE CORRECTION -->
+{% if days %}
+
+<div class="card p-4 mb-4 shadow-sm border-0">
+
+    <h4>Manual Attendance Correction</h4>
+
+    <p class="text-muted">
+        Select any event date and update a student's attendance.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="manual_update">
+
+        <!-- SELECT DATE -->
+        <div class="mb-3">
+
+            <label class="form-label">
+                Select Attendance Date
+            </label>
+
+            <select name="day_id"
+                    class="form-select"
+                    required>
+
+                {% for day in days %}
+
+                <option value="{{ day.id }}"
+                    {% if selected_day.id == day.id %}selected{% endif %}>
+                    {{ day.date|date:"d M Y" }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- SELECT STUDENT -->
+        <div class="mb-3">
+
+            <label class="form-label">
+                Select Student
+            </label>
+
+            <select name="profile_id"
+                    class="form-select"
+                    required>
+
+                <option value="">
+                    Choose Student
+                </option>
+
+                {% for profile in profiles %}
+
+                <option value="{{ profile.id }}">
+                    {{ profile.user.get_full_name|default:profile.user.username }}
+                    - {{ profile.enrollment_number|default:"No Enrollment" }}
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <!-- SELECT ATTENDANCE -->
+        <div class="mb-3">
+
+            <label class="form-label">
+                Attendance Status
+            </label>
+
+            <select name="status"
+                    class="form-select"
+                    required>
+
+                <option value="PRESENT">
+                    Present
+                </option>
+
+                <option value="ABSENT">
+                    Absent
+                </option>
+
+                <option value="NOT_MARKED">
+                    Not Marked
+                </option>
+
+            </select>
+
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Update Attendance
+        </button>
+
+    </form>
+
+</div>
+
+{% endif %}
+
+
+<!-- ATTENDANCE REPORT -->
+<h4>Department-wise Attendance Report</h4>
+
+
+<!-- DOWNLOAD CSV -->
+<a href="{% url 'export_attendance_csv' event.id %}{% if selected_department %}?department={{ selected_department|urlencode }}{% endif %}"
+   class="btn btn-success mb-3">
+
+    Download Attendance Report (CSV)
+
+</a>
+
+
+<!-- FILTER -->
+<form method="get" class="row g-2 mb-3">
+
+    <div class="col-md-5">
+
+        <select name="day" class="form-select">
+
+            {% for day in days %}
+
+            <option value="{{ day.id }}"
+                {% if selected_day.id == day.id %}selected{% endif %}>
+                {{ day.date|date:"d M Y" }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+
+    <div class="col-md-5">
+
+        <select name="department"
+                class="form-select">
+
+            <option value="">
+                All Departments
+            </option>
+
+            {% for value, label in departments %}
+
+            <option value="{{ value }}"
+                {% if selected_department == value %}selected{% endif %}>
+                {{ label }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+    </div>
+
+
+    <div class="col-md-2">
+
+        <button type="submit"
+                class="btn btn-primary w-100">
+            Filter
+        </button>
+
+    </div>
+
+</form>
+
+
+<!-- ATTENDANCE TABLE -->
+<div class="table-responsive">
+
+<table class="table table-bordered bg-white">
+
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Department</th>
+
+            {% for day in days %}
+
+            <th>{{ day.date|date:"d M" }}</th>
+
+            {% endfor %}
+
+            <th>Total Present</th>
+        </tr>
+    </thead>
+
+
+    <tbody>
+
+        {% for row in rows %}
+
+        <tr>
+
+            <td>
+                {{ row.profile.user.username }}
+            </td>
+
+            <td>
+                {{ row.profile.get_department_display }}
+            </td>
+
+            {% for status in row.statuses %}
+
+            <td>
+
+                {% if status == 'PRESENT' %}
+
+                    <span class="text-success fw-bold">
+                        P
+                    </span>
+
+                {% elif status == 'ABSENT' %}
+
+                    <span class="text-danger fw-bold">
+                        A
+                    </span>
+
+                {% else %}
+
+                    <span class="text-muted">
+                        -
+                    </span>
+
+                {% endif %}
+
+            </td>
+
+            {% endfor %}
+
+            <td>
+                {{ row.total_present }}
+            </td>
+
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="20" class="text-center">
+                No eligible members found.
+            </td>
+        </tr>
+
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+</div>
+
+
+<!-- BACK -->
+<a href="{% url 'event_list' %}"
+   class="btn btn-secondary mt-3">
+    Back to Events
+</a>
+
+{% endblock %}

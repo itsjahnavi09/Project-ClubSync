@@ -1,0 +1,192 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="fw-bold">ClubSync Security Dashboard</h2>
+
+<p class="text-muted">
+    μcr Activity Detection & Security Monitoring
+</p>
+
+{% for message in messages %}
+<div class="alert alert-info">
+    {{ message }}
+</div>
+{% endfor %}
+
+<!-- SECURITY STATISTICS -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h6>Failed Logins (24h)</h6>
+            <h2>{{ failed_logins }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h6>Access Denied (24h)</h6>
+            <h2>{{ denied_access }}</h2>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h6>Unreviewed Alerts</h6>
+            <h2>{{ open_alerts }}</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODEL STATUS -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+
+    <h4>ML Activity Detection</h4>
+
+    {% if model_ready %}
+        <p class="text-success">
+            Isolation Forest demo model is ready.
+        </p>
+    {% else %}
+        <p class="text-danger">
+            Model not trained yet.
+        </p>
+    {% endif %}
+
+    <p class="text-muted">
+        Analyze activity recorded during the current hour.
+    </p>
+
+    <form method="post"
+          action="{% url 'security_scan' %}">
+        {% csrf_token %}
+
+        <button class="btn btn-primary"
+                {% if not model_ready %}disabled{% endif %}>
+            Run Security Scan
+        </button>
+    </form>
+
+</div>
+
+<!-- SECURITY ALERTS -->
+<h4>Security Alerts</h4>
+
+<div class="table-responsive mb-5">
+
+<table class="table table-bordered bg-white">
+
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Reason</th>
+            <th>Failed Logins</th>
+            <th>Denied Access</th>
+            <th>ML Score</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for alert in alerts %}
+
+        <tr>
+            <td>{{ alert.username }}</td>
+            <td>{{ alert.reason }}</td>
+            <td>{{ alert.failed_logins }}</td>
+            <td>{{ alert.denied_access }}</td>
+            <td>{{ alert.anomaly_score|floatformat:3 }}</td>
+
+            <td>
+                {% if alert.reviewed %}
+                    <span class="badge bg-success">
+                        Reviewed
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger">
+                        Needs Review
+                    </span>
+                {% endif %}
+            </td>
+
+            <td>
+                {% if not alert.reviewed %}
+                <form method="post"
+                      action="{% url 'review_security_alert' alert.id %}">
+                    {% csrf_token %}
+
+                    <button class="btn btn-sm btn-outline-primary">
+                        Mark Reviewed
+                    </button>
+                </form>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="7">
+                No security alerts yet.
+            </td>
+        </tr>
+        {% endfor %}
+
+    </tbody>
+</table>
+</div>
+
+<!-- ACTIVITY HISTORY -->
+<h4>Recent Activity Logs</h4>
+
+<div class="table-responsive">
+
+<table class="table table-bordered bg-white">
+
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Activity</th>
+            <th>Action</th>
+            <th>Time</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.username }}</td>
+            <td>{{ log.get_event_type_display }}</td>
+            <td>{{ log.action_name }}</td>
+            <td>{{ log.timestamp|date:"d M Y, h:i A" }}</td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="4">
+                No activities recorded yet.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+</table>
+</div>
+
+{% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+
+<a href="{% url 'security_dashboard' %}"
+   class="btn btn-danger mt-3">
+    Security Monitoring
+</a>
+
+{% endif %}
+
+
+{% endblock %}

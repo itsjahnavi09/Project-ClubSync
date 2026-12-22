@@ -1,0 +1,78 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-3">μcr Events</h2>
+
+<p class="text-muted">
+    Workshops, robotics competitions and club activities
+</p>
+
+{% if can_manage %}
+<a href="{% url 'create_event' %}"
+   class="btn btn-primary mb-4">
+    + Create Event
+</a>
+{% endif %}
+
+<div class="row g-4">
+
+    {% for event in events %}
+    <div class="col-md-6">
+
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body p-4">
+
+                <h4>{{ event.title }}</h4>
+
+                <p>{{ event.description }}</p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ event.event_date|date:"d M Y, h:i A" }}
+                </p>
+
+                <p>
+                    <strong>Venue:</strong>
+                    {{ event.venue }}
+                </p>
+
+                {% if event.id in joined_ids %}
+
+                    <span class="badge bg-success">
+                        Registered
+                    </span>
+
+                {% elif has_profile %}
+
+                    <form method="post"
+                          action="{% url 'join_event' event.id %}">
+                        {% csrf_token %}
+
+                        <button class="btn btn-primary">
+                            Join Event
+                        </button>
+                    </form>
+
+                {% endif %}
+
+                {% if can_manage %}
+                    <a href="{% url 'pdf_attendance' event.id %}"
+                       class="btn btn-outline-primary mt-3 d-block">
+                        Manage Attendance & Volunteers
+                    </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+
+    {% empty %}
+    <p>No events available yet.</p>
+    {% endfor %}
+
+</div>
+
+{% endblock %}

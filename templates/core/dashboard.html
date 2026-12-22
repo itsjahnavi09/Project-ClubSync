@@ -1,0 +1,363 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .dashboard-header {
+        background: linear-gradient(120deg, #243568, #4059a2);
+        color: white;
+        padding: 35px;
+        border-radius: 18px;
+        margin-bottom: 30px;
+    }
+
+    .dashboard-card {
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        transition: 0.2s ease;
+        height: 100%;
+        background: white;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+
+    .dashboard-card .card-body {
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .module-icon {
+        width: 48px;
+        height: 48px;
+        background: #edf2ff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .module-btn {
+        margin-top: auto;
+        padding-top: 18px;
+    }
+
+    .dashboard-subtitle {
+        font-size: 15px;
+        color: #6c757d;
+    }
+</style>
+
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+
+    <div class="dashboard-header">
+
+        <h2 class="fw-bold mb-2">
+            {{ heading }}
+        </h2>
+
+        <p class="mb-3">
+            Welcome, {{ request.user.username }}!
+            Manage your μcr workspace.
+        </p>
+
+        <span class="badge bg-light text-dark">
+            {{ request.user.get_role_display }}
+        </span>
+
+    </div>
+
+
+    <!-- DASHBOARD MODULES -->
+
+    <div class="mb-4">
+
+        <h4 class="fw-bold">
+            Club Management
+        </h4>
+
+        <p class="dashboard-subtitle">
+            Access all your ClubSync modules
+        </p>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- MEMBERS -->
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        👥
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Member Management
+                    </h5>
+
+                    <p class="text-muted">
+                        View μcr members, profiles,
+                        departments and skills.
+                    </p>
+
+                    <div class="module-btn">
+
+                        <a href="{% url 'members' %}"
+                           class="btn btn-outline-primary w-100">
+                            View Members
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EVENTS -->
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        📅
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Events & Attendance
+                    </h5>
+
+                    <p class="text-muted">
+                        Manage club events,
+                        volunteers and attendance.
+                    </p>
+
+                    <div class="module-btn">
+
+                        
+<a href="{% url 'reports_dashboard' %}"
+   class="btn btn-outline-primary w-100">
+    View Reports & Analytics
+</a>
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROJECTS -->
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        🚀
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Projects & Tasks
+                    </h5>
+
+                    <p class="text-muted">
+                        Track μcr projects, assign
+                        tasks and view contributions.
+                    </p>
+
+                    <div class="module-btn">
+
+                        <a href="{% url 'project_list' %}"
+                           class="btn btn-outline-primary w-100">
+                            View Projects
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- INVENTORY -->
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        📦
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Equipment & Inventory
+                    </h5>
+
+                    <p class="text-muted">
+                        Track robotics equipment,
+                        borrowing and stock.
+                    </p>
+
+                    <div class="module-btn">
+
+                        <a href="{% url 'equipment_list' %}"
+                           class="btn btn-outline-primary w-100">
+                            Open Inventory
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ATTENDANCE REPORTS -->
+
+        {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        📊
+                    </div>
+
+                    <h5 class="fw-bold">
+                        Attendance Reports
+                    </h5>
+
+                    <p class="text-muted">
+                        Access event attendance,
+                        PDF matching and CSV exports.
+                    </p>
+
+                    <div class="module-btn">
+
+                        <a href="{% url 'event_list' %}"
+                           class="btn btn-outline-primary w-100">
+                            Select Event
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- ML SECURITY: ADMIN ONLY -->
+
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+
+        <div class="col-md-6 col-lg-4">
+
+            <div class="card dashboard-card">
+
+                <div class="card-body">
+
+                    <div class="module-icon">
+                        🛡️
+                    </div>
+
+                    <h5 class="fw-bold">
+                        ML Security Monitoring
+                    </h5>
+
+                    <p class="text-muted">
+                        Monitor login activity,
+                        anomalies and security alerts.
+                    </p>
+
+                    <div class="module-btn">
+
+                        <a href="{% url 'security_dashboard' %}"
+                           class="btn btn-outline-danger w-100">
+                            Security Dashboard
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ADMIN PANEL -->
+
+    {% if request.user.is_staff or request.user.is_superuser %}
+
+    <div class="card border-0 shadow-sm mt-5">
+
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold">
+                Administration
+            </h5>
+
+            <p class="text-muted">
+                Manage user accounts and
+                advanced Django administration.
+            </p>
+
+            <a href="{% url 'admin:index' %}"
+               class="btn btn-primary">
+                Open Django Admin
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+{% endblock %}
+

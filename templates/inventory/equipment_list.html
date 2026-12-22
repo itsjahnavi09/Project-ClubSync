@@ -1,0 +1,245 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="fw-bold">μcr Equipment & Inventory</h2>
+
+<p class="text-muted">
+    Manage robotics equipment and borrowing requests
+</p>
+
+{% for message in messages %}
+<div class="alert alert-info">
+    {{ message }}
+</div>
+{% endfor %}
+
+<div class="mb-4">
+    {% if can_manage %}
+    <a href="{% url 'add_equipment' %}"
+       class="btn btn-primary">
+        + Add Equipment
+    </a>
+    {% endif %}
+
+    {% if can_request %}
+    <a href="{% url 'request_equipment' %}"
+       class="btn btn-outline-primary">
+        Request Equipment
+    </a>
+    {% endif %}
+</div>
+
+
+{% if can_manage %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-6">
+        <div class="card border-warning p-3 h-100">
+
+            <h5>Low Stock Alerts</h5>
+
+            {% for item in low_stock_items %}
+                <p class="mb-2">
+                    {{ item.name }} -
+                    {{ item.available_quantity }} available
+                </p>
+            {% empty %}
+                <p class="text-success mb-0">
+                    No low stock alerts.
+                </p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-danger p-3 h-100">
+
+            <h5>Overdue Equipment</h5>
+
+            {% for r in overdue_requests %}
+                <p class="mb-2">
+                    {{ r.member.username }} -
+                    {{ r.equipment.name }}
+                    (Due: {{ r.due_date }})
+                </p>
+            {% empty %}
+                <p class="text-success mb-0">
+                    No overdue equipment.
+                </p>
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>
+
+{% endif %}
+
+<h4>Available Inventory</h4>
+
+<div class="table-responsive mb-5">
+<table class="table table-bordered bg-white">
+
+    <thead>
+        <tr>
+            <th>Equipment</th>
+            <th>Category</th>
+            <th>Total</th>
+            <th>Available</th>
+            <th>Stock Status</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for item in equipment %}
+        <tr>
+            
+<td>
+    {{ item.name }}
+
+    {% if can_manage %}
+    <div class="mt-2">
+        <a href="{% url 'edit_equipment' item.id %}"
+           class="btn btn-sm btn-outline-primary">
+            Edit
+        </a>
+    </div>
+    {% endif %}
+</td>
+
+            <td>{{ item.get_category_display }}</td>
+            <td>{{ item.total_quantity }}</td>
+            <td>{{ item.available_quantity }}</td>
+
+            <td>
+                {% if item.available_quantity == 0 %}
+                    <span class="badge bg-danger">
+                        Out of Stock
+                    </span>
+                {% elif item.is_low_stock %}
+                    <span class="badge bg-warning text-dark">
+                        Low Stock
+                    </span>
+                {% else %}
+                    <span class="badge bg-success">
+                        Available
+                    </span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">
+                No equipment added yet.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+</table>
+</div>
+
+
+<h4>
+    {% if can_manage %}
+        Equipment Borrowing Requests
+    {% else %}
+        My Equipment Requests
+    {% endif %}
+</h4>
+
+<div class="table-responsive">
+<table class="table table-bordered bg-white">
+
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Equipment</th>
+            <th>Quantity</th>
+            <th>Project</th>
+            <th>Return Due</th>
+            <th>Status</th>
+
+            {% if can_manage %}
+            <th>Action</th>
+            {% endif %}
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for r in requests %}
+        <tr>
+            <td>{{ r.member.username }}</td>
+            <td>{{ r.equipment.name }}</td>
+            <td>{{ r.quantity }}</td>
+            <td>
+                {{ r.project.title|default:"General use" }}
+            </td>
+            <td>{{ r.due_date }}</td>
+
+            <td>
+                {% if r.is_overdue %}
+                    <span class="badge bg-danger">
+                        Overdue
+                    </span>
+                {% else %}
+                    {{ r.get_status_display }}
+                {% endif %}
+            </td>
+
+            {% if can_manage %}
+            <td>
+                {% if r.status == 'PENDING' %}
+
+                <form method="post"
+                      action="{% url 'manage_equipment_request' r.id 'approve' %}"
+                      class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success">
+                        Approve
+                    </button>
+                </form>
+
+                <form method="post"
+                      action="{% url 'manage_equipment_request' r.id 'reject' %}"
+                      class="d-inline">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-danger">
+                        Reject
+                    </button>
+                </form>
+
+                {% elif r.status == 'APPROVED' %}
+
+                <form method="post"
+                      action="{% url 'manage_equipment_request' r.id 'return' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-primary">
+                        Mark Returned
+                    </button>
+                </form>
+
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            {% endif %}
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="7">
+                No borrowing requests yet.
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+
+</table>
+</div>
+
+{% endblock %}

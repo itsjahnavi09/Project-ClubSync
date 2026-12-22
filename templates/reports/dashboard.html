@@ -1,0 +1,147 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h2 class="fw-bold">
+        μcr Reports & Analytics
+    </h2>
+
+    <p class="text-muted mb-4">
+        Club performance and activity overview
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Active Members</h6>
+                <h2>{{ total_members }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Total Events</h6>
+                <h2>{{ total_events }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Ongoing Projects</h6>
+                <h2>{{ ongoing_projects }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Completed Projects</h6>
+                <h2>{{ completed_projects }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row g-3 mb-5">
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Completed Tasks</h6>
+                <h2>
+                    {{ completed_tasks }} / {{ total_tasks }}
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Active Borrow Requests</h6>
+                <h2>{{ borrowed_equipment }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4">
+                <h6>Overdue Borrow Requests</h6>
+                <h2>{{ overdue_equipment }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+    <h4 class="fw-bold mb-3">
+        Event Attendance Summary
+    </h4>
+
+    <div class="table-responsive mb-5">
+
+        <table class="table table-bordered bg-white">
+
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Date</th>
+                    <th>Present</th>
+                    <th>Total</th>
+                    <th>Attendance %</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for row in attendance_summary %}
+                <tr>
+                    <td>{{ row.event }}</td>
+                    <td>{{ row.date }}</td>
+                    <td>{{ row.present }}</td>
+                    <td>{{ row.total }}</td>
+                    <td>{{ row.percentage }}%</td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="5">
+                        No attendance records available.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <h4 class="fw-bold mb-3">
+        Low Stock Equipment
+    </h4>
+
+    <ul class="list-group">
+
+        {% for item in low_stock_items %}
+
+        <li class="list-group-item
+                   d-flex justify-content-between">
+
+            {{ item.name }}
+
+            <span class="badge bg-warning text-dark">
+                {{ item.available_quantity }} available
+            </span>
+
+        </li>
+
+        {% empty %}
+
+        <li class="list-group-item text-success">
+            No equipment is currently low on stock.
+        </li>
+
+        {% endfor %}
+
+    </ul>
+
+</div>
+
+{% endblock %}

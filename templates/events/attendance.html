@@ -1,0 +1,271 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>{{ event.title }}</h2>
+<p class="text-muted">μcr Multi-Day Volunteer Attendance</p>
+
+{% for message in messages %}
+<div class="alert alert-secondary">
+    {{ message }}
+</div>
+{% endfor %}
+
+<!-- Add event date -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+    <h5>Add Event Day</h5>
+
+    <form method="post" class="d-flex gap-2 flex-wrap">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_day">
+
+        <input type="date" name="date"
+               class="form-control" style="max-width:220px"
+               required>
+
+        <button class="btn btn-primary">
+            Add Day
+        </button>
+    </form>
+</div>
+
+<!-- Choose date and department -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+    <h5>Select Date & Department</h5>
+
+    <form method="get" class="row g-2">
+        <div class="col-md-5">
+            <select name="day" class="form-select">
+                {% for day in days %}
+                <option value="{{ day.id }}"
+                    {% if selected_day.id == day.id %}selected{% endif %}>
+                    {{ day.date|date:"d M Y" }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-5">
+            <select name="department" class="form-select">
+                <option value="">All Departments</option>
+                {% for value, label in departments %}
+                <option value="{{ value }}"
+                    {% if department_filter == value %}selected{% endif %}>
+                    {{ label }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                View
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Assign a single volunteer -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+    <h5>Add Volunteer Individually</h5>
+
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="add_volunteer">
+
+        <div class="row g-2 mb-3">
+            <div class="col-md-6">
+                <select name="user_id" class="form-select" required>
+                    <option value="">Select Member</option>
+                    {% for m in available_members %}
+                    <option value="{{ m.user.id }}">
+                        {{ m.user.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <select name="department" class="form-select">
+                    {% for value, label in departments %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button class="btn btn-outline-primary">
+            Add Volunteer
+        </button>
+    </form>
+</div>
+
+{% if selected_day %}
+
+<!-- Bulk attendance -->
+<div class="card p-4 mb-4 shadow-sm border-0">
+    <h4>Mark Multiple Volunteers Present</h4>
+    <p class="text-muted">
+        Selected Day: {{ selected_day.date|date:"d M Y" }}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <input type="hidden" name="action" value="bulk_present">
+        <input type="hidden" name="day_id"
+               value="{{ selected_day.id }}">
+
+        <label class="form-label">Department</label>
+        <select name="department" class="form-select mb-3">
+            {% for value, label in departments %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <label class="form-label">
+            Paste Volunteer Usernames
+        </label>
+
+        <textarea name="usernames"
+                  class="form-control mb-3"
+                  rows="6"
+                  placeholder="student1&#10;student2&#10;student3"
+                  required></textarea>
+
+        <button class="btn btn-success">
+            Mark All Present
+        </button>
+    </form>
+</div>
+
+<!-- Daily attendance editing -->
+<h4>Attendance — {{ selected_day.date|date:"d M Y" }}</h4>
+
+<div class="table-responsive mb-5">
+<table class="table table-bordered bg-white">
+    <thead>
+        <tr>
+            <th>Volunteer</th>
+            <th>Department</th>
+            <th>Attendance</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.participant.member.username }}</td>
+
+            <td>
+                <select name="department"
+                        form="save-{{ row.participant.id }}"
+                        class="form-select">
+                    {% for value, label in departments %}
+                    <option value="{{ value }}"
+                        {% if row.participant.department == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </td>
+
+            <td>
+                <select name="attendance"
+                        form="save-{{ row.participant.id }}"
+                        class="form-select">
+                    {% for value, label in attendance_choices %}
+                    <option value="{{ value }}"
+                        {% if row.current_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </td>
+
+            <td>
+                <form method="post"
+                      id="save-{{ row.participant.id }}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action"
+                           value="save_attendance">
+                    <input type="hidden" name="day_id"
+                           value="{{ selected_day.id }}">
+                    <input type="hidden" name="participation_id"
+                           value="{{ row.participant.id }}">
+
+                    <button class="btn btn-primary btn-sm">
+                        Save
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No volunteers found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% endif %}
+
+<!-- Full multi-day report -->
+<h4>Department-wise Attendance Report</h4>
+<p class="text-muted">
+    Use the department filter above to view a specific team.
+</p>
+
+<div class="table-responsive">
+<table class="table table-bordered bg-white">
+    <thead>
+        <tr>
+            <th>Volunteer</th>
+            <th>Department</th>
+            {% for day in days %}
+            <th>{{ day.date|date:"d M" }}</th>
+            {% endfor %}
+            <th>Total Present</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.participant.member.username }}</td>
+            <td>{{ row.participant.get_department_display }}</td>
+
+            {% for status in row.daily %}
+            <td>
+                {% if status == 'PRESENT' %}
+                    <span class="text-success fw-bold">P</span>
+                {% elif status == 'ABSENT' %}
+                    <span class="text-danger fw-bold">A</span>
+                {% else %}
+                    <span class="text-muted">—</span>
+                {% endif %}
+            </td>
+            {% endfor %}
+
+            <td>{{ row.total_present }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No volunteer records.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+<a href="{% url 'event_list' %}"
+   class="btn btn-secondary mt-3">
+    Back to Events
+</a>
+
+{% endblock %}
+
+
