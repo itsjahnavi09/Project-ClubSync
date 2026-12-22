@@ -1,103 +1,185 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
-    <title>ClubSync</title>
-
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet"
-    >
-
+    <title>{% block title %}ClubSync{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <style>
-        body {
-            background: #f4f6fb;
-            font-family: Arial, sans-serif;
+        :root {
+            --cs-navy: #142338;
+            --cs-primary: #3559ad;
+            --cs-primary-hover: #27468f;
+            --cs-bg: #f3f5f9;
+            --cs-text: #18283c;
+            --cs-muted: #607083;
+            --cs-line: #dce3ed;
+            --cs-panel: #fff;
         }
-
-        .navbar {
-            background: #252e63;
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--cs-bg); color: var(--cs-text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            font-size: 15px; min-height: 100vh; }
+        a { color: var(--cs-primary); }
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 3px solid #91b1ff; outline-offset: 2px; }
+        .cs-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+        .cs-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; background: var(--cs-navy);
+            color: #c5cfde; padding: 24px 14px; display: flex; flex-direction: column; }
+        .cs-brand { display: flex; gap: 12px; align-items: center; color: #fff; text-decoration: none; padding: 0 8px 24px; }
+        .cs-brand:hover { color: #fff; }
+        .cs-brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 9px;
+            background: #4166bf; color: #fff; font-size: 19px; font-weight: 750; flex-shrink: 0; }
+        .cs-brand-title { display: block; line-height: 1.15; font-size: 19px; letter-spacing: -.4px; font-weight: 750; }
+        .cs-brand-subtitle { display: block; color: #adbed4; font-size: 11px; margin-top: 3px; }
+        .cs-nav-label { color: #a1b0c4; font-size: 11px; font-weight: 650; margin: 19px 11px 7px; }
+        .cs-nav { display: grid; gap: 3px; }
+        .cs-nav a { display: flex; align-items: center; gap: 11px; padding: 11px 12px; color: #d3dcea;
+            text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 500; white-space: nowrap; }
+        .cs-nav a i { width: 17px; text-align: center; font-size: 16px; flex: 0 0 17px; }
+        .cs-nav a:hover { background: #263b56; color: #fff; }
+        .cs-nav a.active { background: #2d4977; color: #fff; font-weight: 650; }
+        .cs-content { min-width: 0; }
+        .cs-topbar { background: #fff; border-bottom: 1px solid var(--cs-line); padding: 14px 30px;
+            min-height: 69px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+        .cs-current { color: var(--cs-muted); font-size: 13px; font-weight: 600; }
+        .cs-account { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .cs-account-info { max-width: 230px; min-width: 0; }
+        .cs-account-name { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cs-account-role { color: var(--cs-muted); font-size: 11px; }
+        .cs-avatar { background: #e4ebfb; color: #3559ad; width: 34px; height: 34px; border-radius: 50%;
+            display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+        .cs-main { width: 100%; max-width: 1450px; margin: 0 auto; padding: 32px 30px 50px; min-width: 0; }
+        .cs-main > .container { max-width: 100%; padding-left: 0; padding-right: 0; }
+        .cs-main h2 { font-size: 1.75rem; font-weight: 700; letter-spacing: -.55px; }
+        .cs-main h4 { font-weight: 680; font-size: 1.18rem; letter-spacing: -.2px; }
+        .cs-main h5 { font-size: 1.05rem; font-weight: 700; }
+        .text-muted { color: var(--cs-muted) !important; }
+        .card { border-radius: 13px; border-color: var(--cs-line); }
+        .card.shadow-sm { box-shadow: 0 3px 16px rgba(22, 36, 59, .045) !important; }
+        .card:has(> table) { overflow-x: auto; }
+        .table { --bs-table-bg: transparent; --bs-table-color: var(--cs-text); --bs-table-hover-bg: #eef3fb; }
+        .table thead th { background: #f0f3f8; color: #52637a; font-size: .82rem; font-weight: 650; vertical-align: middle; }
+        .table td, .table th { padding: .85rem .7rem; border-color: #e4e9ef; vertical-align: middle; }
+        .btn { border-radius: 8px; font-weight: 550; }
+        .btn-primary, .primary-btn { background: var(--cs-primary); border-color: var(--cs-primary); color: white; }
+        .btn-primary:hover, .btn-primary:focus, .primary-btn:hover, .primary-btn:focus {
+            background: var(--cs-primary-hover); border-color: var(--cs-primary-hover); color: white; }
+        .btn-outline-primary { --bs-btn-color: var(--cs-primary); --bs-btn-border-color: #9eafd6;
+            --bs-btn-hover-bg: var(--cs-primary); --bs-btn-hover-border-color: var(--cs-primary); }
+        .form-control, .form-select, .auth-card input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
+        .cs-main form input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="file"]),
+        .cs-main form select, .cs-main form textarea {
+            border: 1px solid #cdd7e3; border-radius: 8px; background: #fff; color: var(--cs-text);
+            padding: 9px 11px; max-width: 100%; font-size: 14px; }
+        .cs-main form p > label { display: block; font-weight: 650; margin-bottom: 5px; }
+        .cs-main form p > input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+        .cs-main form p > textarea, .cs-main form p > select, .auth-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) { width: 100%; }
+        .errorlist { color: #a72b43; font-size: 13px; padding-left: 20px; }
+        .auth-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px;
+            background: var(--cs-navy); color: #d3dcea; padding: 17px clamp(18px,5vw,60px); }
+        .auth-topbar .cs-brand { padding: 0; }
+        .auth-topbar .auth-links { display: flex; gap: 12px; align-items: center; }
+        .auth-main { padding: 42px 20px; width: 100%; }
+        .auth-shell { margin: 16px auto; max-width: 900px; display: grid; grid-template-columns: .9fr 1.1fr;
+            border: 1px solid var(--cs-line); border-radius: 18px; overflow: hidden; background: #fff;
+            box-shadow: 0 12px 36px rgba(22, 35, 54, .07); }
+        .auth-intro { background: var(--cs-navy); color: #fff; display: flex; flex-direction: column; justify-content: center; padding: 45px 35px; }
+        .auth-intro h1 { font-weight: 750; font-size: 29px; line-height: 1.22; letter-spacing: -.7px; }
+        .auth-intro p { color: #c2cfe0; line-height: 1.7; font-size: 14px; }
+        .auth-intro ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 14px; color: #e0e8f3; }
+        .auth-intro ul i { color: #9bb7f6; margin-right: 8px; }
+        .auth-card { padding: 37px 35px; width: 100%; max-width: 540px; margin: 0 auto; }
+        .auth-card h2 { font-size: 25px; font-weight: 750; letter-spacing: -.45px; }
+        .auth-card .form-label { font-weight: 600; font-size: 13px; }
+        .auth-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) { min-height: 42px; }
+        .auth-card .form-text { font-size: 12px; }
+        .feature-card { border: none; border-radius: 14px; transition: transform .2s; }
+        .feature-card:hover { transform: translateY(-2px); }
+        @media (max-width: 950px) {
+            .cs-layout { grid-template-columns: 192px minmax(0,1fr); }
+            .cs-main, .cs-topbar { padding-left: 20px; padding-right: 20px; }
+            .cs-sidebar { padding-left: 10px; padding-right: 10px; }
         }
-
-        .auth-card {
-            max-width: 460px;
-            margin: 65px auto;
-            border-radius: 18px;
-        }
-
-        .auth-card input:not([type="hidden"]) {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-        }
-
-        .feature-card {
-            border: none;
-            border-radius: 15px;
-            transition: transform 0.2s;
-        }
-
-        .feature-card:hover {
-            transform: translateY(-4px);
-        }
-
-        .primary-btn {
-            background: #4f46e5;
-            color: white;
-        }
-
-        .primary-btn:hover {
-            background: #3730a3;
-            color: white;
+        @media (max-width: 720px) {
+            .cs-layout { display: block; }
+            .cs-sidebar { position: static; height: auto; padding: 14px; }
+            .cs-brand { padding-bottom: 12px; }
+            .cs-nav-label { margin-top: 10px; }
+            .cs-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .cs-nav a { font-size: 13px; padding: 8px; white-space: normal; }
+            .cs-topbar { padding: 12px 14px; flex-wrap: wrap; }
+            .cs-account-info { max-width: 140px; }
+            .cs-main { padding: 23px 14px; overflow-x: auto; }
+            .auth-shell { grid-template-columns: 1fr; }
+            .auth-intro { padding: 24px; }
+            .auth-intro ul { display: none; }
+            .auth-card { padding: 27px 24px; }
+            .auth-topbar { padding: 13px 15px; }
+            .auth-topbar .auth-links { gap: 5px; }
         }
     </style>
+    {% block extra_head %}{% endblock %}
 </head>
-
 <body>
-
-<nav class="navbar navbar-dark px-4 py-3">
-    <a class="navbar-brand fw-bold" href="/">
-        ClubSync
-    </a>
-
-    <div class="d-flex align-items-center gap-3">
-        {% if request.user.is_authenticated %}
-
-            <span class="text-white">
-                {{ request.user.username }}
-            </span>
-
-            <form method="post" action="{% url 'logout' %}">
-                {% csrf_token %}
-                <button class="btn btn-outline-light btn-sm">
-                    Logout
-                </button>
-            </form>
-
-        {% else %}
-
-            <a class="btn btn-outline-light btn-sm"
-               href="{% url 'login' %}">
-                Login
-            </a>
-
-            <a class="btn btn-light btn-sm"
-               href="{% url 'register' %}">
-                Register
-            </a>
-
+{% if request.user.is_authenticated %}
+<div class="cs-layout">
+    <aside class="cs-sidebar">
+        <a class="cs-brand" href="{% url 'dashboard' %}">
+            <span class="cs-brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span>
+            <span><span class="cs-brand-title">ClubSync</span><span class="cs-brand-subtitle">μcr workspace</span></span>
+        </a>
+        <div class="cs-nav-label">WORKSPACE</div>
+        <nav class="cs-nav" aria-label="Workspace navigation">
+            <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}class="active" aria-current="page"{% endif %}><i class="bi bi-house-door" aria-hidden="true"></i> Overview</a>
+            <a href="{% url 'members' %}" {% if '/members/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-people" aria-hidden="true"></i> Members</a>
+            <a href="{% url 'event_list' %}" {% if '/events/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-calendar3" aria-hidden="true"></i> Events & attendance</a>
+            <a href="{% url 'project_list' %}" {% if '/projects/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-kanban" aria-hidden="true"></i> Projects & tasks</a>
+            <a href="{% url 'equipment_list' %}" {% if '/equipment/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-box-seam" aria-hidden="true"></i> Inventory</a>
+            {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}
+            <a href="{% url 'reports_dashboard' %}" {% if '/reports/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-bar-chart" aria-hidden="true"></i> Reports & analytics</a>
+            {% endif %}
+        </nav>
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser or request.user.is_staff %}
+        <div class="cs-nav-label">SYSTEM</div>
+        <nav class="cs-nav" aria-label="System navigation">
+            {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+            <a href="{% url 'security_dashboard' %}" {% if '/security/' in request.path %}class="active" aria-current="page"{% endif %}><i class="bi bi-shield-check" aria-hidden="true"></i> Security monitoring</a>
+            {% endif %}
+            {% if request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Django admin</a>
+            {% endif %}
+        </nav>
         {% endif %}
+    </aside>
+    <div class="cs-content">
+        <header class="cs-topbar">
+            <span class="cs-current">μcr / {% if '/members/' in request.path %}Members{% elif '/events/' in request.path %}Events{% elif '/projects/' in request.path %}Projects{% elif '/equipment/' in request.path %}Inventory{% elif '/reports/' in request.path %}Reports{% elif '/security/' in request.path %}Security{% else %}Overview{% endif %}</span>
+            <div class="cs-account">
+                <span class="cs-avatar" aria-hidden="true">{{ request.user.username|slice:':1'|upper }}</span>
+                <div class="cs-account-info">
+                    <div class="cs-account-name">{% firstof request.user.get_full_name request.user.username %}</div>
+                    <div class="cs-account-role">{{ request.user.get_role_display }}</div>
+                </div>
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</button>
+                </form>
+            </div>
+        </header>
+{% else %}
+        <header class="auth-topbar">
+            <a class="cs-brand" href="{% url 'home' %}"><span class="cs-brand-mark" aria-hidden="true"><i class="bi bi-grid-1x2-fill"></i></span><span class="cs-brand-title">ClubSync</span></a>
+            <div class="auth-links"><a class="btn btn-outline-light btn-sm" href="{% url 'login' %}">Login</a><a class="btn btn-light btn-sm" href="{% url 'register' %}">Register</a></div>
+        </header>
+{% endif %}
+        <main id="main-content" class="{% if request.user.is_authenticated %}cs-main{% else %}auth-main{% endif %}">
+            {% block content %}{% endblock %}
+        </main>
+{% if request.user.is_authenticated %}
     </div>
-</nav>
-
-<main class="container py-4">
-    {% block content %}
-    {% endblock %}
-</main>
-
+</div>
+{% endif %}
 </body>
 </html>

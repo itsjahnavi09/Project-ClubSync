@@ -1,57 +1,30 @@
-
 {% extends "base.html" %}
-
+{% block title %}Register | ClubSync{% endblock %}
 {% block content %}
-
-<div class="card auth-card border-0 shadow-sm p-4">
-
-    <h2 class="text-center fw-bold mb-2">
-        Create Account
-    </h2>
-
-    <p class="text-center text-muted mb-4">
-        Join your student club community
-    </p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% for field in form %}
+<div class="auth-shell">
+    <div class="auth-intro">
+        <h1>Join your club workspace.</h1>
+        <p>Create an account to access the μcr ClubSync application.</p>
+    </div>
+    <div class="auth-card">
+        <h2 class="mb-2">Create an account</h2>
+        <p class="text-muted mb-4">Enter your account details below.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
             <div class="mb-3">
-
-                <label class="form-label">
-                    {{ field.label }}
-                </label>
-
+                {% if field.is_hidden %}{{ field }}{% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
-
-                {% if field.help_text %}
-                    <div class="form-text">
-                        {{ field.help_text }}
-                    </div>
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
                 {% endif %}
-
-                {% for error in field.errors %}
-                    <div class="text-danger small">
-                        {{ error }}
-                    </div>
-                {% endfor %}
-
             </div>
-        {% endfor %}
-
-        <button class="btn primary-btn w-100 py-2">
-            Create Account
-        </button>
-    </form>
-
-    <p class="text-center mt-4">
-        Already have an account?
-        <a href="{% url 'login' %}">
-            Login
-        </a>
-    </p>
-
+            {% endfor %}
+            <button type="submit" class="btn primary-btn w-100 py-2 mt-2">Create account</button>
+        </form>
+        <p class="text-center text-muted mt-4 mb-0">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </div>
 </div>
-
 {% endblock %}

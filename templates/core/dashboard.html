@@ -1,363 +1,100 @@
-
 {% extends "base.html" %}
-
-{% block content %}
-
+{% block title %}Overview | ClubSync{% endblock %}
+{% block extra_head %}
 <style>
-    .dashboard-header {
-        background: linear-gradient(120deg, #243568, #4059a2);
-        color: white;
-        padding: 35px;
-        border-radius: 18px;
-        margin-bottom: 30px;
-    }
-
-    .dashboard-card {
-        border: 1px solid #e9edf5;
-        border-radius: 16px;
-        transition: 0.2s ease;
-        height: 100%;
-        background: white;
-    }
-
-    .dashboard-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    }
-
-    .dashboard-card .card-body {
-        padding: 25px;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .module-icon {
-        width: 48px;
-        height: 48px;
-        background: #edf2ff;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        margin-bottom: 20px;
-    }
-
-    .module-btn {
-        margin-top: auto;
-        padding-top: 18px;
-    }
-
-    .dashboard-subtitle {
-        font-size: 15px;
-        color: #6c757d;
-    }
+    .overview-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 25px; }
+    .overview-head h1 { font-size: clamp(1.8rem, 3vw, 2.25rem); font-weight: 750; letter-spacing: -.9px; margin: 0 0 7px; }
+    .overview-head p { color: var(--cs-muted); margin: 0; }
+    .overview-actions { display: flex; gap: 9px; flex-wrap: wrap; }
+    .overview-actions .btn { white-space: nowrap; }
+    .workspace-card { border: 1px solid #dce5f1; border-radius: 14px; background: #e9effa; padding: 23px 25px;
+        display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin-bottom: 29px; }
+    .workspace-card h2 { font-size: 1.18rem; margin: 0 0 5px; letter-spacing: -.2px; }
+    .workspace-card p { color: #4c5f7c; margin: 0; font-size: 14px; }
+    .workspace-role { background: #fff; color: #3559ad; border: 1px solid #d7e0f1; border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 650; }
+    .modules-heading { font-size: 18px; letter-spacing: -.3px; font-weight: 700; margin: 0 0 12px; }
+    .modules-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+    .module-card { display: flex; flex-direction: column; gap: 11px; min-width: 0; min-height: 172px;
+        padding: 19px; border: 1px solid #dde5ef; border-radius: 13px; text-decoration: none; color: var(--cs-text);
+        background: white; transition: border-color .15s, box-shadow .15s; }
+    .module-card:hover { color: var(--cs-text); border-color: #a2b9e5; box-shadow: 0 5px 15px rgba(26, 51, 88, .07); }
+    .module-icon { width: 37px; height: 37px; border-radius: 9px; display: grid; place-items: center; background: #edf2fd; color: #3559ad; font-size: 19px; }
+    .module-top { display: flex; align-items: center; justify-content: space-between; }
+    .module-arrow { color: #71819b; font-size: 17px; }
+    .module-card h3 { font-size: 16px; font-weight: 700; letter-spacing: -.16px; margin: 1px 0 0; }
+    .module-card p { font-size: 13px; line-height: 1.5; color: var(--cs-muted); margin: 0; }
+    .module-card .module-link { color: var(--cs-primary); font-size: 13px; font-weight: 650; margin-top: auto; }
+    .system-section { margin-top: 28px; }
+    .system-section .modules-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    .module-card.security .module-icon { color: #376e66; background: #e4f3ef; }
+    @media(max-width: 1100px) { .modules-grid,.system-section .modules-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @media(max-width: 540px) { .modules-grid,.system-section .modules-grid { grid-template-columns: 1fr; } .workspace-card { padding: 17px; } }
 </style>
-
-
-<div class="container py-4">
-
-    <!-- HEADER -->
-
-    <div class="dashboard-header">
-
-        <h2 class="fw-bold mb-2">
-            {{ heading }}
-        </h2>
-
-        <p class="mb-3">
-            Welcome, {{ request.user.username }}!
-            Manage your μcr workspace.
-        </p>
-
-        <span class="badge bg-light text-dark">
-            {{ request.user.get_role_display }}
-        </span>
-
-    </div>
-
-
-    <!-- DASHBOARD MODULES -->
-
-    <div class="mb-4">
-
-        <h4 class="fw-bold">
-            Club Management
-        </h4>
-
-        <p class="dashboard-subtitle">
-            Access all your ClubSync modules
-        </p>
-
-    </div>
-
-
-    <div class="row g-4">
-
-        <!-- MEMBERS -->
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        👥
-                    </div>
-
-                    <h5 class="fw-bold">
-                        Member Management
-                    </h5>
-
-                    <p class="text-muted">
-                        View μcr members, profiles,
-                        departments and skills.
-                    </p>
-
-                    <div class="module-btn">
-
-                        <a href="{% url 'members' %}"
-                           class="btn btn-outline-primary w-100">
-                            View Members
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- EVENTS -->
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        📅
-                    </div>
-
-                    <h5 class="fw-bold">
-                        Events & Attendance
-                    </h5>
-
-                    <p class="text-muted">
-                        Manage club events,
-                        volunteers and attendance.
-                    </p>
-
-                    <div class="module-btn">
-
-                        
-<a href="{% url 'reports_dashboard' %}"
-   class="btn btn-outline-primary w-100">
-    View Reports & Analytics
-</a>
-
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- PROJECTS -->
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        🚀
-                    </div>
-
-                    <h5 class="fw-bold">
-                        Projects & Tasks
-                    </h5>
-
-                    <p class="text-muted">
-                        Track μcr projects, assign
-                        tasks and view contributions.
-                    </p>
-
-                    <div class="module-btn">
-
-                        <a href="{% url 'project_list' %}"
-                           class="btn btn-outline-primary w-100">
-                            View Projects
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- INVENTORY -->
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        📦
-                    </div>
-
-                    <h5 class="fw-bold">
-                        Equipment & Inventory
-                    </h5>
-
-                    <p class="text-muted">
-                        Track robotics equipment,
-                        borrowing and stock.
-                    </p>
-
-                    <div class="module-btn">
-
-                        <a href="{% url 'equipment_list' %}"
-                           class="btn btn-outline-primary w-100">
-                            Open Inventory
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- ATTENDANCE REPORTS -->
-
-        {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        📊
-                    </div>
-
-                    <h5 class="fw-bold">
-                        Attendance Reports
-                    </h5>
-
-                    <p class="text-muted">
-                        Access event attendance,
-                        PDF matching and CSV exports.
-                    </p>
-
-                    <div class="module-btn">
-
-                        <a href="{% url 'event_list' %}"
-                           class="btn btn-outline-primary w-100">
-                            Select Event
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {% endif %}
-
-
-        <!-- ML SECURITY: ADMIN ONLY -->
-
-        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
-
-        <div class="col-md-6 col-lg-4">
-
-            <div class="card dashboard-card">
-
-                <div class="card-body">
-
-                    <div class="module-icon">
-                        🛡️
-                    </div>
-
-                    <h5 class="fw-bold">
-                        ML Security Monitoring
-                    </h5>
-
-                    <p class="text-muted">
-                        Monitor login activity,
-                        anomalies and security alerts.
-                    </p>
-
-                    <div class="module-btn">
-
-                        <a href="{% url 'security_dashboard' %}"
-                           class="btn btn-outline-danger w-100">
-                            Security Dashboard
-                        </a>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        {% endif %}
-
-    </div>
-
-
-    <!-- ADMIN PANEL -->
-
-    {% if request.user.is_staff or request.user.is_superuser %}
-
-    <div class="card border-0 shadow-sm mt-5">
-
-        <div class="card-body p-4">
-
-            <h5 class="fw-bold">
-                Administration
-            </h5>
-
-            <p class="text-muted">
-                Manage user accounts and
-                advanced Django administration.
-            </p>
-
-            <a href="{% url 'admin:index' %}"
-               class="btn btn-primary">
-                Open Django Admin
-            </a>
-
-        </div>
-
-    </div>
-
-    {% endif %}
-
-</div>
-
-
 {% endblock %}
-
+{% block content %}
+<div class="overview-head">
+    <div>
+        <h1>{{ heading }}</h1>
+        <p>Welcome back, {% firstof request.user.first_name request.user.username %}.</p>
+    </div>
+    <div class="overview-actions">
+        {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}
+            <a class="btn btn-outline-primary" href="{% url 'create_project' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Project</a>
+            <a class="btn btn-primary" href="{% url 'create_event' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Event</a>
+        {% endif %}
+    </div>
+</div>
+<div class="workspace-card">
+    <div>
+        <h2>μcr workspace</h2>
+        <p>Members, robotics events, projects and equipment.</p>
+    </div>
+    <span class="workspace-role">{{ request.user.get_role_display }}</span>
+</div>
+<h2 class="modules-heading">Club operations</h2>
+<div class="modules-grid">
+    <a class="module-card" href="{% url 'members' %}">
+        <div class="module-top"><span class="module-icon"><i class="bi bi-people" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+        <h3>Member directory</h3><p>Browse club profiles, departments, designations and skills.</p><span class="module-link">View members</span>
+    </a>
+    <a class="module-card" href="{% url 'event_list' %}">
+        <div class="module-top"><span class="module-icon"><i class="bi bi-calendar3" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+        <h3>Events & attendance</h3>
+        {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}<p>Manage events, volunteer assignments and day-wise attendance.</p>{% else %}<p>Browse upcoming club events and your registrations.</p>{% endif %}
+        <span class="module-link">View events</span>
+    </a>
+    <a class="module-card" href="{% url 'project_list' %}">
+        <div class="module-top"><span class="module-icon"><i class="bi bi-kanban" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+        <h3>Projects & tasks</h3><p>View projects, assigned tasks and team contributions.</p><span class="module-link">View projects</span>
+    </a>
+    <a class="module-card" href="{% url 'equipment_list' %}">
+        <div class="module-top"><span class="module-icon"><i class="bi bi-box-seam" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+        <h3>Equipment & inventory</h3><p>View available robotics equipment and borrowing requests.</p><span class="module-link">Open inventory</span>
+    </a>
+    {% if request.user.role == 'ADMIN' or request.user.role == 'COORDINATOR' or request.user.is_superuser %}
+    <a class="module-card" href="{% url 'reports_dashboard' %}">
+        <div class="module-top"><span class="module-icon"><i class="bi bi-bar-chart" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+        <h3>Reports & analytics</h3><p>Review membership, attendance, project progress and equipment statistics.</p><span class="module-link">View reports</span>
+    </a>
+    {% endif %}
+</div>
+{% if request.user.role == 'ADMIN' or request.user.is_superuser or request.user.is_staff %}
+<section class="system-section" aria-labelledby="system-heading">
+    <h2 id="system-heading" class="modules-heading">System administration</h2>
+    <div class="modules-grid">
+        {% if request.user.role == 'ADMIN' or request.user.is_superuser %}
+        <a class="module-card security" href="{% url 'security_dashboard' %}">
+            <div class="module-top"><span class="module-icon"><i class="bi bi-shield-check" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+            <h3>ML security monitoring</h3><p>Review login activity, access denials and anomaly detection alerts.</p><span class="module-link">Security dashboard</span>
+        </a>
+        {% endif %}
+        {% if request.user.is_staff or request.user.is_superuser %}
+        <a class="module-card" href="{% url 'admin:index' %}">
+            <div class="module-top"><span class="module-icon"><i class="bi bi-gear" aria-hidden="true"></i></span><i class="bi bi-arrow-up-right module-arrow" aria-hidden="true"></i></div>
+            <h3>Django administration</h3><p>Manage accounts and system data in the administrative interface.</p><span class="module-link">Open Django admin</span>
+        </a>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

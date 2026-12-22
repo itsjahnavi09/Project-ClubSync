@@ -1,55 +1,35 @@
-
 {% extends "base.html" %}
-
+{% block title %}Sign in | ClubSync{% endblock %}
 {% block content %}
-
-<div class="card auth-card border-0 shadow-sm p-4">
-
-    <h2 class="text-center fw-bold mb-2">
-        Welcome Back
-    </h2>
-
-    <p class="text-center text-muted mb-4">
-        Login to your ClubSync account
-    </p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {{ form.non_field_errors }}
-
-        {% for field in form %}
+<div class="auth-shell">
+    <div class="auth-intro">
+        <h1>Your club, in one place.</h1>
+        <p>ClubSync is the management workspace for the μcr robotics club at JIIT.</p>
+        <ul>
+            <li><i class="bi bi-calendar3" aria-hidden="true"></i> Events and volunteer attendance</li>
+            <li><i class="bi bi-kanban" aria-hidden="true"></i> Projects and assigned tasks</li>
+            <li><i class="bi bi-box-seam" aria-hidden="true"></i> Equipment and borrowing</li>
+        </ul>
+    </div>
+    <div class="auth-card">
+        <h2 class="mb-2">Welcome back</h2>
+        <p class="text-muted mb-4">Sign in to your ClubSync account.</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
             <div class="mb-3">
-                <label class="form-label">
-                    {{ field.label }}
-                </label>
-
+                {% if field.is_hidden %}{{ field }}{% else %}
+                <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                 {{ field }}
-
-                {% for error in field.errors %}
-                    <div class="text-danger small">
-                        {{ error }}
-                    </div>
-                {% endfor %}
+                {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+                {% endif %}
             </div>
-        {% endfor %}
-
-        {% if next %}
-            <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-
-        <button class="btn primary-btn w-100 py-2">
-            Login
-        </button>
-    </form>
-
-    <p class="text-center mt-4">
-        Don't have an account?
-        <a href="{% url 'register' %}">
-            Register here
-        </a>
-    </p>
-
+            {% endfor %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <button type="submit" class="btn primary-btn w-100 py-2 mt-2">Sign in</button>
+        </form>
+        <p class="text-center text-muted mt-4 mb-0">Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+    </div>
 </div>
-
 {% endblock %}
