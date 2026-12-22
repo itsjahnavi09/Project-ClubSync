@@ -11,6 +11,36 @@ equipment management, reporting, and security monitoring.
 The system also integrates machine learning-based anomaly
 detection to identify unusual user activity.
 
+## Application Screenshots
+
+### Coordinator Dashboard
+
+![Coordinator Dashboard](screenshots/coordinator-dashboard.jpeg)
+
+### Events and Attendance Management
+
+![Event Management](screenshots/events-attendance.jpeg)
+
+![Volunteer Attendance](screenshots/events-attendance1.jpeg)
+
+### Projects and Tasks
+
+![Project Management](screenshots/projects.jpeg)
+
+![Project Details](screenshots/projects1.jpeg)
+
+### Equipment and Inventory Management
+
+![Equipment Inventory](screenshots/inventory.jpeg)
+
+### Reports and Analytics
+
+![Reports and Analytics](screenshots/reports.jpeg)
+
+### ML-Based Security Monitoring
+
+![Security Dashboard](screenshots/security.jpeg)
+
 ## Features
 
 ### Authentication and Access Control
